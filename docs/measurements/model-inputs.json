@@ -1,0 +1,250 @@
+{
+  "summary": {
+    "semantic": {
+      "calls": 4,
+      "passed": 4,
+      "median_input_total": 4165.0,
+      "median_wall_ms": 6731.0,
+      "median_api_ms": 3242.5,
+      "median_payload_bytes": 419.0,
+      "median_list_price_usd": 0.000484115,
+      "output_tokens_total": 2525
+    },
+    "screenshot": {
+      "calls": 4,
+      "passed": 4,
+      "median_input_total": 4753.5,
+      "median_wall_ms": 7448.5,
+      "median_api_ms": 4002.0,
+      "median_payload_bytes": 144490.0,
+      "median_list_price_usd": 0.000518955,
+      "output_tokens_total": 2666
+    }
+  },
+  "samples": [
+    {
+      "decision": {
+        "status": "Hold",
+        "amount": "",
+        "sources": [
+          "APR-779",
+          "RCV-1172"
+        ]
+      },
+      "input_total": 4166,
+      "usage": {
+        "input_tokens": 2,
+        "cache_creation_input_tokens": 4164,
+        "cache_read_input_tokens": 0,
+        "output_tokens": 675
+      },
+      "wall_ms": 8779,
+      "api_ms": 3503,
+      "models": [
+        "claude-haiku-5-5"
+      ],
+      "list_price_usd": 0.0011705,
+      "case_id": "AP-042",
+      "method": "semantic",
+      "repeat": 1,
+      "payload_bytes": 426,
+      "passed": true
+    },
+    {
+      "decision": {
+        "status": "Hold",
+        "amount": "",
+        "sources": [
+          "APR-779",
+          "RCV-1172"
+        ]
+      },
+      "input_total": 4754,
+      "usage": {
+        "input_tokens": 2,
+        "cache_creation_input_tokens": 1792,
+        "cache_read_input_tokens": 2960,
+        "output_tokens": 572
+      },
+      "wall_ms": 7385,
+      "api_ms": 4000,
+      "models": [
+        "claude-haiku-5-5"
+      ],
+      "list_price_usd": 0.0006742,
+      "case_id": "AP-042",
+      "method": "screenshot",
+      "repeat": 1,
+      "payload_bytes": 146032,
+      "passed": true
+    },
+    {
+      "decision": {
+        "status": "Exception",
+        "amount": "",
+        "sources": [
+          "INV-1095",
+          "PO-7234"
+        ]
+      },
+      "input_total": 4753,
+      "usage": {
+        "input_tokens": 2,
+        "cache_creation_input_tokens": 4751,
+        "cache_read_input_tokens": 0,
+        "output_tokens": 862
+      },
+      "wall_ms": 8287,
+      "api_ms": 4791,
+      "models": [
+        "claude-haiku-5-5"
+      ],
+      "list_price_usd": 0.0013814,
+      "case_id": "AP-043",
+      "method": "screenshot",
+      "repeat": 1,
+      "payload_bytes": 142948,
+      "passed": true
+    },
+    {
+      "decision": {
+        "status": "Exception",
+        "amount": "",
+        "sources": [
+          "INV-1095",
+          "PO-7234"
+        ]
+      },
+      "input_total": 4164,
+      "usage": {
+        "input_tokens": 2,
+        "cache_creation_input_tokens": 1203,
+        "cache_read_input_tokens": 2959,
+        "output_tokens": 644
+      },
+      "wall_ms": 6636,
+      "api_ms": 3124,
+      "models": [
+        "claude-haiku-5-5"
+      ],
+      "list_price_usd": 0.00059239,
+      "case_id": "AP-043",
+      "method": "semantic",
+      "repeat": 1,
+      "payload_bytes": 412,
+      "passed": true
+    },
+    {
+      "decision": {
+        "status": "Hold",
+        "amount": "",
+        "sources": [
+          "APR-779",
+          "RCV-1172"
+        ]
+      },
+      "input_total": 4754,
+      "usage": {
+        "input_tokens": 2,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 4752,
+        "output_tokens": 600
+      },
+      "wall_ms": 7512,
+      "api_ms": 4004,
+      "models": [
+        "claude-haiku-5-5"
+      ],
+      "list_price_usd": 0.00034772,
+      "case_id": "AP-042",
+      "method": "screenshot",
+      "repeat": 2,
+      "payload_bytes": 146032,
+      "passed": true
+    },
+    {
+      "decision": {
+        "status": "Hold",
+        "amount": "",
+        "sources": [
+          "APR-779",
+          "RCV-1172"
+        ]
+      },
+      "input_total": 4166,
+      "usage": {
+        "input_tokens": 2,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 4164,
+        "output_tokens": 668
+      },
+      "wall_ms": 6826,
+      "api_ms": 3361,
+      "models": [
+        "claude-haiku-5-5"
+      ],
+      "list_price_usd": 0.00037584,
+      "case_id": "AP-042",
+      "method": "semantic",
+      "repeat": 2,
+      "payload_bytes": 426,
+      "passed": true
+    },
+    {
+      "decision": {
+        "status": "Exception",
+        "amount": "",
+        "sources": [
+          "INV-1095",
+          "PO-7234"
+        ]
+      },
+      "input_total": 4164,
+      "usage": {
+        "input_tokens": 2,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 4162,
+        "output_tokens": 538
+      },
+      "wall_ms": 6212,
+      "api_ms": 2766,
+      "models": [
+        "claude-haiku-5-5"
+      ],
+      "list_price_usd": 0.00031081999999999995,
+      "case_id": "AP-043",
+      "method": "semantic",
+      "repeat": 2,
+      "payload_bytes": 412,
+      "passed": true
+    },
+    {
+      "decision": {
+        "status": "Exception",
+        "amount": "",
+        "sources": [
+          "INV-1095",
+          "PO-7234"
+        ]
+      },
+      "input_total": 4753,
+      "usage": {
+        "input_tokens": 2,
+        "cache_creation_input_tokens": 0,
+        "cache_read_input_tokens": 4751,
+        "output_tokens": 632
+      },
+      "wall_ms": 7134,
+      "api_ms": 3697,
+      "models": [
+        "claude-haiku-5-5"
+      ],
+      "list_price_usd": 0.00036371,
+      "case_id": "AP-043",
+      "method": "screenshot",
+      "repeat": 2,
+      "payload_bytes": 142948,
+      "passed": true
+    }
+  ]
+}

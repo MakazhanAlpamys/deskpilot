@@ -1,0 +1,22 @@
+[package]
+name = "deskpilot-core"
+version = "0.1.0"
+edition = "2024"
+description = "Fast Windows computer-use engine for AI agents: UI Automation + screenshots + verified actions"
+
+[dependencies]
+ab_glyph = "0.2.32"
+anyhow = "1.0.105"
+base64 = "0.23.1"
+clap = { version = "4.6.10", features = ["derive"] }
+enigo = "0.6.1"
+image = { version = "0.25.10", default-features = false, features = ["png", "jpeg"] }
+imageproc = { version = "0.27.0", default-features = false, features = ["text"] }
+schemars = "1.2.3"
+serde = { version = "1.0.229", features = ["derive"] }
+serde_json = "1.0.154"
+uiautomation = "0.25.3"
+xcap = "0.9.11"
+
+[target.'cfg(windows)'.dependencies]
+windows = { version = "0.62", features = ["Win32_UI_HiDpi", "Win32_UI_WindowsAndMessaging", "Win32_Foundation", "Win32_Graphics_Gdi", "Win32_Storage_Xps"] }

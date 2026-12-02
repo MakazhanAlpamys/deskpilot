@@ -1,0 +1,778 @@
+{
+  "measurement": {
+    "arch": "x86_64",
+    "local_order": "alternating first method by round",
+    "model_calls": 0,
+    "os": "windows",
+    "percentile": "nearest rank",
+    "profile": "release",
+    "samples_per_method": 40,
+    "time_unit": "microseconds",
+    "warmup_rounds": 5
+  },
+  "samples": [
+    {
+      "elapsed_us": 114209,
+      "method": "same_window_png",
+      "payload_bytes": 607556,
+      "round": 5
+    },
+    {
+      "elapsed_us": 1926,
+      "method": "desksure_win32_json",
+      "payload_bytes": 1676,
+      "round": 5
+    },
+    {
+      "elapsed_us": 1244,
+      "method": "desksure_win32_json",
+      "payload_bytes": 1676,
+      "round": 6
+    },
+    {
+      "elapsed_us": 117276,
+      "method": "same_window_png",
+      "payload_bytes": 607556,
+      "round": 6
+    },
+    {
+      "elapsed_us": 114292,
+      "method": "same_window_png",
+      "payload_bytes": 607556,
+      "round": 7
+    },
+    {
+      "elapsed_us": 1400,
+      "method": "desksure_win32_json",
+      "payload_bytes": 1676,
+      "round": 7
+    },
+    {
+      "elapsed_us": 1350,
+      "method": "desksure_win32_json",
+      "payload_bytes": 1676,
+      "round": 8
+    },
+    {
+      "elapsed_us": 111783,
+      "method": "same_window_png",
+      "payload_bytes": 607556,
+      "round": 8
+    },
+    {
+      "elapsed_us": 121638,
+      "method": "same_window_png",
+      "payload_bytes": 607556,
+      "round": 9
+    },
+    {
+      "elapsed_us": 1544,
+      "method": "desksure_win32_json",
+      "payload_bytes": 1676,
+      "round": 9
+    },
+    {
+      "elapsed_us": 1204,
+      "method": "desksure_win32_json",
+      "payload_bytes": 1676,
+      "round": 10
+    },
+    {
+      "elapsed_us": 115600,
+      "method": "same_window_png",
+      "payload_bytes": 607556,
+      "round": 10
+    },
+    {
+      "elapsed_us": 115191,
+      "method": "same_window_png",
+      "payload_bytes": 607556,
+      "round": 11
+    },
+    {
+      "elapsed_us": 1654,
+      "method": "desksure_win32_json",
+      "payload_bytes": 1676,
+      "round": 11
+    },
+    {
+      "elapsed_us": 2233,
+      "method": "desksure_win32_json",
+      "payload_bytes": 1676,
+      "round": 12
+    },
+    {
+      "elapsed_us": 115293,
+      "method": "same_window_png",
+      "payload_bytes": 607556,
+      "round": 12
+    },
+    {
+      "elapsed_us": 116011,
+      "method": "same_window_png",
+      "payload_bytes": 607556,
+      "round": 13
+    },
+    {
+      "elapsed_us": 1996,
+      "method": "desksure_win32_json",
+      "payload_bytes": 1676,
+      "round": 13
+    },
+    {
+      "elapsed_us": 1495,
+      "method": "desksure_win32_json",
+      "payload_bytes": 1676,
+      "round": 14
+    },
+    {
+      "elapsed_us": 115847,
+      "method": "same_window_png",
+      "payload_bytes": 607556,
+      "round": 14
+    },
+    {
+      "elapsed_us": 107670,
+      "method": "same_window_png",
+      "payload_bytes": 607556,
+      "round": 15
+    },
+    {
+      "elapsed_us": 1426,
+      "method": "desksure_win32_json",
+      "payload_bytes": 1676,
+      "round": 15
+    },
+    {
+      "elapsed_us": 1145,
+      "method": "desksure_win32_json",
+      "payload_bytes": 1676,
+      "round": 16
+    },
+    {
+      "elapsed_us": 113167,
+      "method": "same_window_png",
+      "payload_bytes": 607556,
+      "round": 16
+    },
+    {
+      "elapsed_us": 108417,
+      "method": "same_window_png",
+      "payload_bytes": 607556,
+      "round": 17
+    },
+    {
+      "elapsed_us": 1258,
+      "method": "desksure_win32_json",
+      "payload_bytes": 1676,
+      "round": 17
+    },
+    {
+      "elapsed_us": 1187,
+      "method": "desksure_win32_json",
+      "payload_bytes": 1676,
+      "round": 18
+    },
+    {
+      "elapsed_us": 111488,
+      "method": "same_window_png",
+      "payload_bytes": 607556,
+      "round": 18
+    },
+    {
+      "elapsed_us": 110717,
+      "method": "same_window_png",
+      "payload_bytes": 607556,
+      "round": 19
+    },
+    {
+      "elapsed_us": 1981,
+      "method": "desksure_win32_json",
+      "payload_bytes": 1676,
+      "round": 19
+    },
+    {
+      "elapsed_us": 1312,
+      "method": "desksure_win32_json",
+      "payload_bytes": 1676,
+      "round": 20
+    },
+    {
+      "elapsed_us": 109631,
+      "method": "same_window_png",
+      "payload_bytes": 607556,
+      "round": 20
+    },
+    {
+      "elapsed_us": 108940,
+      "method": "same_window_png",
+      "payload_bytes": 607556,
+      "round": 21
+    },
+    {
+      "elapsed_us": 1464,
+      "method": "desksure_win32_json",
+      "payload_bytes": 1676,
+      "round": 21
+    },
+    {
+      "elapsed_us": 1441,
+      "method": "desksure_win32_json",
+      "payload_bytes": 1676,
+      "round": 22
+    },
+    {
+      "elapsed_us": 112407,
+      "method": "same_window_png",
+      "payload_bytes": 607556,
+      "round": 22
+    },
+    {
+      "elapsed_us": 107491,
+      "method": "same_window_png",
+      "payload_bytes": 607556,
+      "round": 23
+    },
+    {
+      "elapsed_us": 1382,
+      "method": "desksure_win32_json",
+      "payload_bytes": 1676,
+      "round": 23
+    },
+    {
+      "elapsed_us": 1276,
+      "method": "desksure_win32_json",
+      "payload_bytes": 1676,
+      "round": 24
+    },
+    {
+      "elapsed_us": 197917,
+      "method": "same_window_png",
+      "payload_bytes": 607556,
+      "round": 24
+    },
+    {
+      "elapsed_us": 232349,
+      "method": "same_window_png",
+      "payload_bytes": 607556,
+      "round": 25
+    },
+    {
+      "elapsed_us": 2833,
+      "method": "desksure_win32_json",
+      "payload_bytes": 1676,
+      "round": 25
+    },
+    {
+      "elapsed_us": 2795,
+      "method": "desksure_win32_json",
+      "payload_bytes": 1676,
+      "round": 26
+    },
+    {
+      "elapsed_us": 234419,
+      "method": "same_window_png",
+      "payload_bytes": 607556,
+      "round": 26
+    },
+    {
+      "elapsed_us": 231986,
+      "method": "same_window_png",
+      "payload_bytes": 607556,
+      "round": 27
+    },
+    {
+      "elapsed_us": 4508,
+      "method": "desksure_win32_json",
+      "payload_bytes": 1676,
+      "round": 27
+    },
+    {
+      "elapsed_us": 4535,
+      "method": "desksure_win32_json",
+      "payload_bytes": 1676,
+      "round": 28
+    },
+    {
+      "elapsed_us": 238811,
+      "method": "same_window_png",
+      "payload_bytes": 607556,
+      "round": 28
+    },
+    {
+      "elapsed_us": 239417,
+      "method": "same_window_png",
+      "payload_bytes": 607556,
+      "round": 29
+    },
+    {
+      "elapsed_us": 5362,
+      "method": "desksure_win32_json",
+      "payload_bytes": 1676,
+      "round": 29
+    },
+    {
+      "elapsed_us": 4844,
+      "method": "desksure_win32_json",
+      "payload_bytes": 1676,
+      "round": 30
+    },
+    {
+      "elapsed_us": 249927,
+      "method": "same_window_png",
+      "payload_bytes": 607556,
+      "round": 30
+    },
+    {
+      "elapsed_us": 254058,
+      "method": "same_window_png",
+      "payload_bytes": 607556,
+      "round": 31
+    },
+    {
+      "elapsed_us": 3054,
+      "method": "desksure_win32_json",
+      "payload_bytes": 1676,
+      "round": 31
+    },
+    {
+      "elapsed_us": 3157,
+      "method": "desksure_win32_json",
+      "payload_bytes": 1676,
+      "round": 32
+    },
+    {
+      "elapsed_us": 232832,
+      "method": "same_window_png",
+      "payload_bytes": 607556,
+      "round": 32
+    },
+    {
+      "elapsed_us": 235304,
+      "method": "same_window_png",
+      "payload_bytes": 607556,
+      "round": 33
+    },
+    {
+      "elapsed_us": 3443,
+      "method": "desksure_win32_json",
+      "payload_bytes": 1676,
+      "round": 33
+    },
+    {
+      "elapsed_us": 2256,
+      "method": "desksure_win32_json",
+      "payload_bytes": 1676,
+      "round": 34
+    },
+    {
+      "elapsed_us": 236443,
+      "method": "same_window_png",
+      "payload_bytes": 607556,
+      "round": 34
+    },
+    {
+      "elapsed_us": 233614,
+      "method": "same_window_png",
+      "payload_bytes": 607556,
+      "round": 35
+    },
+    {
+      "elapsed_us": 4067,
+      "method": "desksure_win32_json",
+      "payload_bytes": 1676,
+      "round": 35
+    },
+    {
+      "elapsed_us": 2510,
+      "method": "desksure_win32_json",
+      "payload_bytes": 1676,
+      "round": 36
+    },
+    {
+      "elapsed_us": 257005,
+      "method": "same_window_png",
+      "payload_bytes": 607556,
+      "round": 36
+    },
+    {
+      "elapsed_us": 238262,
+      "method": "same_window_png",
+      "payload_bytes": 607556,
+      "round": 37
+    },
+    {
+      "elapsed_us": 3361,
+      "method": "desksure_win32_json",
+      "payload_bytes": 1676,
+      "round": 37
+    },
+    {
+      "elapsed_us": 2147,
+      "method": "desksure_win32_json",
+      "payload_bytes": 1676,
+      "round": 38
+    },
+    {
+      "elapsed_us": 280458,
+      "method": "same_window_png",
+      "payload_bytes": 607556,
+      "round": 38
+    },
+    {
+      "elapsed_us": 244592,
+      "method": "same_window_png",
+      "payload_bytes": 607556,
+      "round": 39
+    },
+    {
+      "elapsed_us": 3495,
+      "method": "desksure_win32_json",
+      "payload_bytes": 1676,
+      "round": 39
+    },
+    {
+      "elapsed_us": 2510,
+      "method": "desksure_win32_json",
+      "payload_bytes": 1676,
+      "round": 40
+    },
+    {
+      "elapsed_us": 232564,
+      "method": "same_window_png",
+      "payload_bytes": 607556,
+      "round": 40
+    },
+    {
+      "elapsed_us": 249841,
+      "method": "same_window_png",
+      "payload_bytes": 607556,
+      "round": 41
+    },
+    {
+      "elapsed_us": 2664,
+      "method": "desksure_win32_json",
+      "payload_bytes": 1676,
+      "round": 41
+    },
+    {
+      "elapsed_us": 1667,
+      "method": "desksure_win32_json",
+      "payload_bytes": 1676,
+      "round": 42
+    },
+    {
+      "elapsed_us": 241988,
+      "method": "same_window_png",
+      "payload_bytes": 607556,
+      "round": 42
+    },
+    {
+      "elapsed_us": 263693,
+      "method": "same_window_png",
+      "payload_bytes": 607556,
+      "round": 43
+    },
+    {
+      "elapsed_us": 3408,
+      "method": "desksure_win32_json",
+      "payload_bytes": 1676,
+      "round": 43
+    },
+    {
+      "elapsed_us": 3824,
+      "method": "desksure_win32_json",
+      "payload_bytes": 1676,
+      "round": 44
+    },
+    {
+      "elapsed_us": 235347,
+      "method": "same_window_png",
+      "payload_bytes": 607556,
+      "round": 44
+    },
+    {
+      "elapsed_us": 292808,
+      "method": "vercel_agent_desktop_mcp",
+      "payload_bytes": 6702,
+      "round": 5
+    },
+    {
+      "elapsed_us": 300597,
+      "method": "vercel_agent_desktop_mcp",
+      "payload_bytes": 6680,
+      "round": 6
+    },
+    {
+      "elapsed_us": 300207,
+      "method": "vercel_agent_desktop_mcp",
+      "payload_bytes": 6702,
+      "round": 7
+    },
+    {
+      "elapsed_us": 248385,
+      "method": "vercel_agent_desktop_mcp",
+      "payload_bytes": 6680,
+      "round": 8
+    },
+    {
+      "elapsed_us": 263277,
+      "method": "vercel_agent_desktop_mcp",
+      "payload_bytes": 6702,
+      "round": 9
+    },
+    {
+      "elapsed_us": 258093,
+      "method": "vercel_agent_desktop_mcp",
+      "payload_bytes": 6702,
+      "round": 10
+    },
+    {
+      "elapsed_us": 285681,
+      "method": "vercel_agent_desktop_mcp",
+      "payload_bytes": 6702,
+      "round": 11
+    },
+    {
+      "elapsed_us": 265685,
+      "method": "vercel_agent_desktop_mcp",
+      "payload_bytes": 6702,
+      "round": 12
+    },
+    {
+      "elapsed_us": 342920,
+      "method": "vercel_agent_desktop_mcp",
+      "payload_bytes": 6702,
+      "round": 13
+    },
+    {
+      "elapsed_us": 719001,
+      "method": "vercel_agent_desktop_mcp",
+      "payload_bytes": 6702,
+      "round": 14
+    },
+    {
+      "elapsed_us": 249741,
+      "method": "vercel_agent_desktop_mcp",
+      "payload_bytes": 6680,
+      "round": 15
+    },
+    {
+      "elapsed_us": 263953,
+      "method": "vercel_agent_desktop_mcp",
+      "payload_bytes": 6702,
+      "round": 16
+    },
+    {
+      "elapsed_us": 259628,
+      "method": "vercel_agent_desktop_mcp",
+      "payload_bytes": 6702,
+      "round": 17
+    },
+    {
+      "elapsed_us": 270898,
+      "method": "vercel_agent_desktop_mcp",
+      "payload_bytes": 6702,
+      "round": 18
+    },
+    {
+      "elapsed_us": 278130,
+      "method": "vercel_agent_desktop_mcp",
+      "payload_bytes": 6702,
+      "round": 19
+    },
+    {
+      "elapsed_us": 282949,
+      "method": "vercel_agent_desktop_mcp",
+      "payload_bytes": 6702,
+      "round": 20
+    },
+    {
+      "elapsed_us": 276929,
+      "method": "vercel_agent_desktop_mcp",
+      "payload_bytes": 6702,
+      "round": 21
+    },
+    {
+      "elapsed_us": 262707,
+      "method": "vercel_agent_desktop_mcp",
+      "payload_bytes": 6702,
+      "round": 22
+    },
+    {
+      "elapsed_us": 267347,
+      "method": "vercel_agent_desktop_mcp",
+      "payload_bytes": 6702,
+      "round": 23
+    },
+    {
+      "elapsed_us": 282703,
+      "method": "vercel_agent_desktop_mcp",
+      "payload_bytes": 6680,
+      "round": 24
+    },
+    {
+      "elapsed_us": 291263,
+      "method": "vercel_agent_desktop_mcp",
+      "payload_bytes": 6702,
+      "round": 25
+    },
+    {
+      "elapsed_us": 266800,
+      "method": "vercel_agent_desktop_mcp",
+      "payload_bytes": 6702,
+      "round": 26
+    },
+    {
+      "elapsed_us": 295545,
+      "method": "vercel_agent_desktop_mcp",
+      "payload_bytes": 6658,
+      "round": 27
+    },
+    {
+      "elapsed_us": 282254,
+      "method": "vercel_agent_desktop_mcp",
+      "payload_bytes": 6702,
+      "round": 28
+    },
+    {
+      "elapsed_us": 276116,
+      "method": "vercel_agent_desktop_mcp",
+      "payload_bytes": 6702,
+      "round": 29
+    },
+    {
+      "elapsed_us": 261604,
+      "method": "vercel_agent_desktop_mcp",
+      "payload_bytes": 6702,
+      "round": 30
+    },
+    {
+      "elapsed_us": 281084,
+      "method": "vercel_agent_desktop_mcp",
+      "payload_bytes": 6702,
+      "round": 31
+    },
+    {
+      "elapsed_us": 293623,
+      "method": "vercel_agent_desktop_mcp",
+      "payload_bytes": 6702,
+      "round": 32
+    },
+    {
+      "elapsed_us": 361417,
+      "method": "vercel_agent_desktop_mcp",
+      "payload_bytes": 6680,
+      "round": 33
+    },
+    {
+      "elapsed_us": 262570,
+      "method": "vercel_agent_desktop_mcp",
+      "payload_bytes": 6702,
+      "round": 34
+    },
+    {
+      "elapsed_us": 333991,
+      "method": "vercel_agent_desktop_mcp",
+      "payload_bytes": 6702,
+      "round": 35
+    },
+    {
+      "elapsed_us": 275824,
+      "method": "vercel_agent_desktop_mcp",
+      "payload_bytes": 6702,
+      "round": 36
+    },
+    {
+      "elapsed_us": 262010,
+      "method": "vercel_agent_desktop_mcp",
+      "payload_bytes": 6702,
+      "round": 37
+    },
+    {
+      "elapsed_us": 267408,
+      "method": "vercel_agent_desktop_mcp",
+      "payload_bytes": 6702,
+      "round": 38
+    },
+    {
+      "elapsed_us": 360074,
+      "method": "vercel_agent_desktop_mcp",
+      "payload_bytes": 6702,
+      "round": 39
+    },
+    {
+      "elapsed_us": 302634,
+      "method": "vercel_agent_desktop_mcp",
+      "payload_bytes": 6702,
+      "round": 40
+    },
+    {
+      "elapsed_us": 303087,
+      "method": "vercel_agent_desktop_mcp",
+      "payload_bytes": 6710,
+      "round": 41
+    },
+    {
+      "elapsed_us": 231611,
+      "method": "vercel_agent_desktop_mcp",
+      "payload_bytes": 6709,
+      "round": 42
+    },
+    {
+      "elapsed_us": 227806,
+      "method": "vercel_agent_desktop_mcp",
+      "payload_bytes": 6709,
+      "round": 43
+    },
+    {
+      "elapsed_us": 215117,
+      "method": "vercel_agent_desktop_mcp",
+      "payload_bytes": 6731,
+      "round": 44
+    }
+  ],
+  "schema_version": 1,
+  "summaries": [
+    {
+      "method": "desksure_win32_json",
+      "p50_payload_bytes": 1676,
+      "p50_us": 1996,
+      "p95_payload_bytes": 1676,
+      "p95_us": 4535,
+      "samples": 40
+    },
+    {
+      "method": "same_window_png",
+      "p50_payload_bytes": 607556,
+      "p50_us": 197917,
+      "p95_payload_bytes": 607556,
+      "p95_us": 257005,
+      "samples": 40
+    },
+    {
+      "method": "vercel_agent_desktop_mcp",
+      "p50_payload_bytes": 6702,
+      "p50_us": 276116,
+      "p95_payload_bytes": 6709,
+      "p95_us": 360074,
+      "samples": 40
+    }
+  ],
+  "upstream": {
+    "evidence_reference_visible": true,
+    "first_snapshot_us": 338843,
+    "order": "separate warmed block after local methods",
+    "startup_and_init_us": 24775,
+    "transport": "persistent stdio MCP; tool result JSON envelope bytes without MCP wrapper",
+    "version": "1.4.0",
+    "warmup_rounds": 5
+  },
+  "window": {
+    "case": "AP-041",
+    "png_height": 1302,
+    "png_width": 1841,
+    "title": "DeskSure | Intake Desk",
+    "visible_controls": 18
+  }
+}

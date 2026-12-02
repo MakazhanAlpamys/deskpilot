@@ -1,0 +1,16 @@
+{
+  "ui_actions": 36,
+  "ui_p50_us": 9747,
+  "ui_p95_us": 40918,
+  "claude_calls": 6,
+  "claude_total_us": 43128954,
+  "claude_input_total": 30870,
+  "claude_usage": {
+    "input_tokens": 14,
+    "cache_creation_input_tokens": 28432,
+    "cache_read_input_tokens": 2424,
+    "output_tokens": 4614
+  },
+  "claude_list_price_usd": 0.00801904,
+  "run_total_us": 43846961
+}
