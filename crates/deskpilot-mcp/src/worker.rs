@@ -59,6 +59,9 @@ impl DeskWorker {
     {
         let (reply_tx, reply_rx) = tokio::sync::oneshot::channel();
         let job: Job = Box::new(move |desk| {
+            if reply_tx.is_closed() {
+                return;
+            }
             let out = catch_unwind(AssertUnwindSafe(|| f(desk))).unwrap_or_else(|payload| {
                 Err(anyhow!(
                     "deskpilot-core panicked: {}",

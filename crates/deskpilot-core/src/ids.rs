@@ -1,8 +1,7 @@
 //! Stable element ids across observations, and element-list deltas.
 //!
-//! An element keeps its id while its (role, automation_id, name, n-th
-//! occurrence) key stays on screen, so the agent can send `observe(delta)`
-//! and receive only what changed instead of the whole list again.
+//! Preserve an ID while the same native runtime identity is observed.
+//! Providers that omit it get fresh IDs so a lookalike cannot inherit a reference.
 
 use std::collections::HashMap;
 
@@ -11,31 +10,29 @@ use crate::types::Element;
 #[derive(Debug, Default)]
 pub struct IdMap {
     next: u32,
-    map: HashMap<String, u32>,
-}
-
-fn base_key(e: &Element) -> String {
-    format!("{}\u{1}{}\u{1}{}", e.role, e.automation_id, e.name)
+    map: HashMap<Vec<i32>, u32>,
 }
 
 impl IdMap {
-    /// Assign stable ids in place.
-    pub fn assign(&mut self, elements: &mut [Element]) {
-        let mut seen: HashMap<String, u32> = HashMap::new();
-        for e in elements.iter_mut() {
-            let base = base_key(e);
-            let n = seen.entry(base.clone()).or_insert(0);
-            let key = format!("{base}\u{1}{n}");
-            *n += 1;
-            let id = match self.map.get(&key) {
-                Some(id) => *id,
-                None => {
+    pub fn assign(
+        &mut self,
+        elements: &mut [Element],
+        mut runtime_ids: impl Iterator<Item = Option<Vec<i32>>>,
+    ) {
+        let mut previous = std::mem::take(&mut self.map);
+        for element in elements {
+            let key = runtime_ids.next().flatten().filter(|key| !key.is_empty());
+            let id = key
+                .as_ref()
+                .and_then(|key| previous.remove(key))
+                .unwrap_or_else(|| {
                     self.next += 1;
-                    self.map.insert(key, self.next);
                     self.next
-                }
-            };
-            e.id = id;
+                });
+            if let Some(key) = key {
+                self.map.insert(key, id);
+            }
+            element.id = id;
         }
     }
 }
@@ -57,6 +54,8 @@ pub fn delta(prev: &[Element], cur: &[Element]) -> (Vec<Element>, Vec<u32>) {
                 o.value != e.value
                     || o.enabled != e.enabled
                     || o.name != e.name
+                    || o.role != e.role
+                    || o.is_password != e.is_password
                     || moved(&o.rect, &e.rect)
             }
         })
@@ -74,6 +73,25 @@ pub fn delta(prev: &[Element], cur: &[Element]) -> (Vec<Element>, Vec<u32>) {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn identical_replacement_gets_a_new_id() {
+        let mut map = IdMap::default();
+        let mut old = [el("Button", "Record", None)];
+        let mut replacement = [el("Button", "Record", None)];
+        map.assign(&mut old, runtime([1]));
+        map.assign(&mut replacement, runtime([2]));
+        assert_ne!(old[0].id, replacement[0].id);
+        let old_id = replacement[0].id;
+        map.assign(&mut replacement, runtime([2]));
+        assert_eq!(old_id, replacement[0].id);
+        map.assign(&mut replacement, [None].into_iter());
+        assert_ne!(old_id, replacement[0].id);
+    }
+
+    fn runtime<const N: usize>(ids: [i32; N]) -> impl Iterator<Item = Option<Vec<i32>>> {
+        ids.into_iter().map(|id| Some(vec![42, id]))
+    }
 
     fn el(role: &str, name: &str, value: Option<&str>) -> Element {
         Element {
@@ -96,7 +114,7 @@ mod tests {
             el("Edit", "", None),
             el("Edit", "", None),
         ];
-        m.assign(&mut a);
+        m.assign(&mut a, runtime([1, 2, 3]));
         assert_eq!(a.iter().map(|e| e.id).collect::<Vec<_>>(), vec![1, 2, 3]);
         // Reordered + one new element: old ids survive.
         let mut b = vec![
@@ -104,7 +122,7 @@ mod tests {
             el("Text", "Saved", None),
             el("Button", "OK", None),
         ];
-        m.assign(&mut b);
+        m.assign(&mut b, runtime([2, 4, 1]));
         assert_eq!(b.iter().map(|e| e.id).collect::<Vec<_>>(), vec![2, 4, 1]);
     }
 
@@ -116,13 +134,13 @@ mod tests {
             el("Edit", "Amount", Some("")),
             el("Text", "Draft", None),
         ];
-        m.assign(&mut a);
+        m.assign(&mut a, runtime([1, 2, 3]));
         let mut b = vec![
             el("Button", "OK", None),
             el("Edit", "Amount", Some("1140.00")),
             el("Text", "Saved", None),
         ];
-        m.assign(&mut b);
+        m.assign(&mut b, runtime([1, 2, 4]));
         let (changed, removed) = delta(&a, &b);
         let names: Vec<_> = changed.iter().map(|e| (e.id, e.name.as_str())).collect();
         assert_eq!(names, vec![(2, "Amount"), (4, "Saved")]);

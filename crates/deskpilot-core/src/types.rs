@@ -77,10 +77,10 @@ impl Element {
             out
         };
         let mut s = format!("[{}] {} \"{}\"", self.id, self.role, flat(&self.name, 80));
-        if let Some(v) = &self.value {
-            if !v.is_empty() {
-                s.push_str(&format!(" value=\"{}\"", flat(v, 160)));
-            }
+        if let Some(v) = &self.value
+            && !v.is_empty()
+        {
+            s.push_str(&format!(" value=\"{}\"", flat(v, 160)));
         }
         if !self.enabled {
             s.push_str(" disabled");
@@ -304,22 +304,28 @@ impl Selector {
 
     /// Match score: 0 = no match, 2 = exact name, 1 = name contains.
     pub fn score(&self, e: &Element) -> u8 {
-        if let Some(r) = &self.role {
-            if !e.role.eq_ignore_ascii_case(r) {
-                return 0;
-            }
+        if let Some(r) = &self.role
+            && !e.role.eq_ignore_ascii_case(r)
+        {
+            return 0;
         }
         if let Some(id) = &self.automation_id {
-            return if &e.automation_id == id { 2 } else { 0 };
+            return if !id.is_empty() && &e.automation_id == id {
+                2
+            } else {
+                0
+            };
         }
         match &self.name {
-            None => 1,
+            None => 0,
             Some(n) => {
                 let en = e.name.trim().to_lowercase();
                 let en = en.trim_end_matches(':');
                 let nl = n.trim().to_lowercase();
                 let nl = nl.trim_end_matches(':');
-                if en == nl {
+                if nl.is_empty() {
+                    0
+                } else if en == nl {
                     2
                 } else if !nl.is_empty() && en.contains(nl) {
                     1
@@ -420,6 +426,9 @@ mod tests {
         assert_eq!(Selector::parse("Edit:Amount").find(&els).unwrap().id, 2);
         assert_eq!(Selector::parse("#amt").find(&els).unwrap().id, 2);
         assert_eq!(Selector::parse("Amount").find(&els).unwrap().id, 1);
+        for empty in ["", "#", "Button:"] {
+            assert!(Selector::parse(empty).find(&els).is_none());
+        }
         assert!(Selector::parse("CheckBox:Approved").find(&els).is_none());
         assert_eq!(
             Selector::parse("Note: see PO").name.as_deref(),

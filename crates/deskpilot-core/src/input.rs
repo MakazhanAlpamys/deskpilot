@@ -1,7 +1,7 @@
 //! Mouse and keyboard input (enigo), plus key-combination parsing.
 
 use anyhow::{Result, anyhow, bail};
-use enigo::{Axis, Button, Coordinate, Direction, Enigo, Keyboard, Mouse, Settings};
+use enigo::{Axis, Button, Direction, Enigo, Keyboard, Mouse, Settings};
 
 use crate::types::{MouseButton, ScrollDir};
 
@@ -84,8 +84,14 @@ impl Input {
 
     /// Move to physical screen coordinates.
     pub fn move_to(&mut self, x: i32, y: i32) -> Result<()> {
+        #[cfg(windows)]
+        {
+            unsafe { windows::Win32::UI::WindowsAndMessaging::SetCursorPos(x, y) }
+                .map_err(|error| anyhow!("move: {error}"))
+        }
+        #[cfg(not(windows))]
         self.enigo
-            .move_mouse(x, y, Coordinate::Abs)
+            .move_mouse(x, y, enigo::Coordinate::Abs)
             .map_err(|e| anyhow!("move: {e}"))
     }
 

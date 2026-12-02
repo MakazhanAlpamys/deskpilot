@@ -6,7 +6,7 @@
 
 use anyhow::{Result, anyhow, bail};
 use image::RgbaImage;
-use windows::Win32::Foundation::{HWND, LPARAM, RECT};
+use windows::Win32::Foundation::{HWND, LPARAM, POINT, RECT};
 use windows::Win32::Graphics::Gdi::*;
 use windows::Win32::Storage::Xps::{PRINT_WINDOW_FLAGS, PrintWindow};
 use windows::Win32::UI::WindowsAndMessaging::*;
@@ -81,6 +81,13 @@ pub fn rect(hwnd: isize) -> Result<[i32; 4]> {
     Ok([r.left, r.top, r.right - r.left, r.bottom - r.top])
 }
 
+pub fn owns_point(hwnd: isize, x: i32, y: i32) -> bool {
+    unsafe {
+        let at_point = WindowFromPoint(POINT { x, y });
+        !at_point.0.is_null() && GetAncestor(at_point, GA_ROOT).0 as isize == hwnd
+    }
+}
+
 /// Monitor DPI / window DPI: > 1 for windows that Windows bitmap-scales.
 fn dpi_factor(h: HWND) -> f64 {
     use windows::Win32::UI::HiDpi::{GetDpiForMonitor, GetDpiForWindow, MDT_EFFECTIVE_DPI};
@@ -145,7 +152,7 @@ pub fn capture(hwnd: isize) -> Result<RgbaImage> {
             bail!("PrintWindow capture failed");
         }
         // BGRA -> RGBA, force opaque.
-        for px in buf.chunks_exact_mut(4) {
+        for px in buf.as_chunks_mut::<4>().0 {
             px.swap(0, 2);
             px[3] = 255;
         }

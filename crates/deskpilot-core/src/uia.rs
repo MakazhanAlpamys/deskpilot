@@ -84,6 +84,7 @@ impl Uia {
             .create_cache_request()
             .map_err(|e| anyhow!("UIA cache: {e}"))?;
         for p in [
+            UIProperty::RuntimeId,
             UIProperty::Name,
             UIProperty::ControlType,
             UIProperty::BoundingRectangle,
@@ -140,10 +141,10 @@ impl Uia {
         #[cfg(windows)]
         {
             let hwnd = unsafe { windows::Win32::UI::WindowsAndMessaging::GetForegroundWindow() };
-            if !hwnd.0.is_null() {
-                if let Ok(el) = self.auto.element_from_handle(Handle::from(hwnd)) {
-                    return Ok(el);
-                }
+            if !hwnd.0.is_null()
+                && let Ok(el) = self.auto.element_from_handle(Handle::from(hwnd))
+            {
+                return Ok(el);
             }
         }
         self.auto

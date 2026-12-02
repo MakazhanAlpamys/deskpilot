@@ -40,6 +40,41 @@ fn is_physical(a: &Action) -> bool {
     )
 }
 
+fn validate_scoped_action(action: &Action) -> Result<()> {
+    match action {
+        Action::FocusWindow { .. } => bail!("the session is pinned to one window"),
+        Action::MouseDown | Action::MouseUp => {
+            bail!("a scoped session requires a click or drag with explicit coordinates")
+        }
+        Action::Scroll { x, y, .. } if *x < 0 || *y < 0 => {
+            bail!("a scoped scroll needs explicit coordinates")
+        }
+        Action::Key { combo, .. } if is_desktop_shortcut(combo) => {
+            bail!("desktop-wide shortcuts are unavailable in a scoped session")
+        }
+        Action::Click {
+            modifiers: Some(keys),
+            ..
+        } if is_desktop_shortcut(keys) => {
+            bail!("desktop-wide modifiers are unavailable in a scoped session")
+        }
+        _ => Ok(()),
+    }
+}
+
+fn is_desktop_shortcut(combo: &str) -> bool {
+    let combo = combo.to_ascii_lowercase();
+    let keys: Vec<_> = combo.split('+').map(str::trim).collect();
+    let has = |key| keys.contains(&key);
+    keys.iter().any(|key| {
+        matches!(
+            *key,
+            "win" | "windows" | "super" | "meta" | "cmd" | "command"
+        )
+    }) || (has("alt") && (has("tab") || has("esc") || has("escape")))
+        || ((has("ctrl") || has("control")) && (has("esc") || has("escape")))
+}
+
 /// Make the process per-monitor DPI aware so screenshots, UIA rects and mouse
 /// input all use the same physical pixel space. Call before anything else.
 pub fn init_dpi() {
@@ -269,8 +304,21 @@ impl Desk {
     }
 
     pub fn geometry(&mut self) -> Result<Geometry> {
-        if self.geo.is_none() && self.target.is_some() {
-            self.capture_raw()?;
+        #[cfg(windows)]
+        if self.geo.is_none()
+            && let Some(target) = &self.target
+        {
+            let [x, y, w, h] = win::rect(target.find_hwnd()?)?;
+            if w <= 0 || h <= 0 {
+                bail!("target window has empty geometry");
+            }
+            let scale = vision::fit_scale(w as u32, h as u32, self.max_edge);
+            self.geo = Some(Geometry {
+                origin: (x, y),
+                scale,
+                width: (w as f64 * scale).round() as u32,
+                height: (h as f64 * scale).round() as u32,
+            });
         }
         if self.geo.is_none() {
             let m = Self::primary()?;
@@ -323,7 +371,10 @@ impl Desk {
                 self.geo = Some(g);
                 Some(img)
             }
-            None => None,
+            None => {
+                self.geo = None;
+                None
+            }
         };
         let geo = self.geometry()?;
         #[allow(unused_mut)]
@@ -466,7 +517,15 @@ impl Desk {
             e.rect = geo.rect_to_shot(e.rect);
         }
         let mut els: Vec<Element> = snap.items.iter().map(|(e, _)| e.clone()).collect();
-        self.ids.assign(&mut els);
+        self.ids.assign(
+            &mut els,
+            snap.items.iter().map(|(_, handle)| {
+                handle
+                    .get_cached_property_value(uiautomation::types::UIProperty::RuntimeId)
+                    .ok()
+                    .and_then(|value| value.get_array().ok()?.try_into().ok())
+            }),
+        );
         for ((e, _), id) in snap.items.iter_mut().zip(els.iter().map(|e| e.id)) {
             e.id = id;
         }
@@ -597,12 +656,12 @@ impl Desk {
     }
 
     fn check_failsafe(&self) -> Result<()> {
-        if self.failsafe {
-            if let Ok((x, y)) = self.input.cursor() {
-                if x <= 2 && y <= 2 {
-                    bail!("fail-safe: mouse is in the top-left corner, actions are blocked");
-                }
-            }
+        if self.failsafe
+            && let Ok((x, y)) = self.input.cursor()
+            && x <= 2
+            && y <= 2
+        {
+            bail!("fail-safe: mouse is in the top-left corner, actions are blocked");
         }
         Ok(())
     }
@@ -658,6 +717,9 @@ impl Desk {
     /// Perform an action and verify it by diffing the screen before and after.
     pub fn act(&mut self, action: &Action) -> Result<ActResult> {
         let t0 = Instant::now();
+        if self.target.is_some() {
+            validate_scoped_action(action)?;
+        }
         self.check_failsafe()?;
         // Semantic actions (UIA Invoke/Value) work on a background window: no
         // foreground check or refocus; they check it themselves before any mouse fallback.
@@ -679,16 +741,11 @@ impl Desk {
         };
         let note = self.perform(action)?;
         // A UIA-verified result needs no pixel check.
-        let semantic = note.contains("via UIA") || note.contains("(verified");
-        let before = if semantic { None } else { before };
         let mut res = ActResult {
             ok: true,
             note,
             ..Default::default()
         };
-        if semantic {
-            res.screen_changed = true;
-        }
         if let Some(before) = before {
             // Give the UI time to repaint; poll until something changes (max ~600 ms).
             let mut d = vision::Diff {
@@ -714,8 +771,7 @@ impl Desk {
                 ]
             });
             if !res.screen_changed {
-                res.note
-                    .push_str(" | WARNING: screen did not change; the action may have missed");
+                bail!("could not verify the action: the target window did not visibly change");
             }
         }
         res.elapsed_ms = t0.elapsed().as_millis() as u64;
@@ -738,6 +794,13 @@ impl Desk {
                         geo.width,
                         geo.height
                     );
+                }
+                #[cfg(windows)]
+                if let Some(target) = &self.target {
+                    let (px, py) = geo.to_physical(x, y);
+                    if !win::owns_point(target.find_hwnd()?, px, py) {
+                        bail!("point ({x},{y}) is covered by a different window");
+                    }
                 }
             }
         }
@@ -762,6 +825,7 @@ impl Desk {
                 Ok(format!("typed {} chars", text.chars().count()))
             }
             Action::Key { combo, repeat } => {
+                self.guard_focused_password()?;
                 self.input.combo(combo, *repeat)?;
                 Ok(format!("pressed {combo} x{repeat}"))
             }
@@ -852,9 +916,9 @@ impl Desk {
         {
             return Ok(format!("invoked {} \"{}\" via UIA", e.role, e.name));
         }
-        if !self.allow_physical {
+        if !self.allow_physical || self.target.is_some() {
             bail!(
-                "element {id} ({} \"{}\") has no UIA Invoke pattern and physical clicks are disabled",
+                "element {id} ({} \"{}\") has no UIA Invoke pattern; use an explicit point when physical input is enabled",
                 e.role,
                 e.name
             );
@@ -866,13 +930,11 @@ impl Desk {
         self.input.click(px, py, MouseButton::Left, 1, None)?;
         std::thread::sleep(Duration::from_millis(120));
         let d = vision::diff(&before, &vision::thumb(&self.screenshot()?));
-        let seen = if d.ratio > 0.0005 {
-            "(verified: screen changed)"
-        } else {
-            "WARNING: screen did not change"
-        };
+        if d.ratio <= 0.0005 {
+            bail!("could not verify the click: the target window did not visibly change");
+        }
         Ok(format!(
-            "clicked {} \"{}\" at ({cx},{cy}) {seen}",
+            "clicked {} \"{}\" at ({cx},{cy}) (verified: screen changed)",
             e.role, e.name
         ))
     }
@@ -889,19 +951,16 @@ impl Desk {
         if e.is_password && self.guard_passwords {
             bail!("refusing to fill password field {id}: password entry must be done by a human");
         }
-        if uia::Uia::set_value(&el, text) {
-            let got = uia::Uia::read_value(&el).unwrap_or_default();
-            if got == text {
-                return Ok(format!(
-                    "set {} \"{}\" = {:?} (verified via UIA)",
-                    e.role, e.name, text
-                ));
-            }
+        if uia::Uia::set_value(&el, text) && uia::Uia::read_value(&el).as_deref() == Some(text) {
+            return Ok(format!(
+                "set {} \"{}\" = {:?} (verified via UIA)",
+                e.role, e.name, text
+            ));
         }
         // Fallback: focus, select all, type (needs the target in front).
-        if !self.allow_physical {
+        if !self.allow_physical || self.target.is_some() {
             bail!(
-                "element {id} ({} \"{}\") is not settable through UIA ValuePattern and physical typing is disabled",
+                "could not verify element {id} ({} \"{}\") through UIA ValuePattern",
                 e.role,
                 e.name
             );
@@ -913,17 +972,10 @@ impl Desk {
         self.input.click(px, py, MouseButton::Left, 1, None)?;
         self.input.combo("ctrl+a", 1)?;
         self.input.text(text)?;
-        let got = uia::Uia::read_value(&el);
-        match got {
-            Some(v) if v == text => Ok(format!("typed into {} \"{}\" (verified)", e.role, e.name)),
-            Some(v) => Ok(format!(
-                "typed into {} \"{}\" but value reads {:?}",
-                e.role, e.name, v
-            )),
-            None => Ok(format!(
-                "typed into {} \"{}\" (value not readable)",
-                e.role, e.name
-            )),
+        if uia::Uia::read_value(&el).as_deref() == Some(text) {
+            Ok(format!("typed into {} \"{}\" (verified)", e.role, e.name))
+        } else {
+            bail!("could not verify the new value of element {id}")
         }
     }
 
@@ -935,14 +987,13 @@ impl Desk {
     fn guard_focused_password(&self) -> Result<()> {
         #[cfg(windows)]
         if self.guard_passwords {
-            if let Ok(f) =
-                uiautomation::core::UIAutomation::new_direct().and_then(|a| a.get_focused_element())
-            {
-                if f.is_password().unwrap_or(false) {
-                    bail!(
-                        "refusing to type into a password field: password entry must be done by a human"
-                    );
-                }
+            let password = uiautomation::core::UIAutomation::new_direct()
+                .and_then(|automation| automation.get_focused_element())
+                .and_then(|element| element.is_password());
+            match password {
+                Ok(true) => bail!("keyboard input is unavailable in a password field"),
+                Err(_) if self.target.is_some() => bail!("could not verify the focused field"),
+                _ => {}
             }
         }
         Ok(())
@@ -952,6 +1003,41 @@ impl Desk {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn scoped_input_cannot_search_other_windows_or_use_an_unbound_cursor() {
+        assert!(
+            validate_scoped_action(&Action::FocusWindow {
+                title_contains: "A different window".into(),
+            })
+            .is_err()
+        );
+        assert!(validate_scoped_action(&Action::MouseDown).is_err());
+        assert!(validate_scoped_action(&Action::MouseUp).is_err());
+        assert!(
+            validate_scoped_action(&Action::Scroll {
+                x: -1,
+                y: -1,
+                dir: ScrollDir::Down,
+                amount: 1,
+            })
+            .is_err()
+        );
+        assert!(
+            validate_scoped_action(&Action::Key {
+                combo: "Alt + Tab".into(),
+                repeat: 1,
+            })
+            .is_err()
+        );
+        assert!(
+            validate_scoped_action(&Action::Key {
+                combo: "Ctrl+A".into(),
+                repeat: 1,
+            })
+            .is_ok()
+        );
+    }
 
     #[test]
     fn geometry_roundtrip() {

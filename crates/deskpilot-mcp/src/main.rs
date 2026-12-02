@@ -15,6 +15,7 @@
 //!
 //! stdout carries only MCP JSON-RPC. Diagnostics go to stderr.
 
+mod journal;
 mod server;
 mod worker;
 
@@ -46,6 +47,13 @@ struct Cli {
     /// Off by default: the agent then acts only through UI Automation patterns.
     #[arg(long)]
     allow_physical: bool,
+    /// Append one JSON line per tool call (sequence, time, tool, ok, elapsed ms;
+    /// never arguments, field values or screenshots) to this file.
+    #[arg(long, value_name = "FILE")]
+    journal: Option<std::path::PathBuf>,
+    /// Refuse further tool calls after this many (stops runaway loops).
+    #[arg(long, value_name = "N", default_value_t = 200)]
+    max_steps: u64,
 }
 
 #[tokio::main]
@@ -78,7 +86,8 @@ async fn main() -> Result<()> {
     };
     eprintln!("deskpilot-mcp: serving MCP over stdio, pinned target: {scope}, mode: {mode}");
 
-    let service = DeskPilotServer::new(worker).serve(stdio()).await?;
+    let journal = journal::Journal::new(cli.journal.as_deref(), cli.max_steps)?;
+    let service = DeskPilotServer::new(worker, journal).serve(stdio()).await?;
     service.waiting().await?;
     Ok(())
 }
