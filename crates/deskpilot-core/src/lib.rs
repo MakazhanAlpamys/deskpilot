@@ -37,6 +37,8 @@ fn is_physical(a: &Action) -> bool {
             | Action::MoveMouse { .. }
             | Action::MouseDown
             | Action::MouseUp
+            // Changing the foreground window is real desktop input too.
+            | Action::FocusWindow { .. }
     )
 }
 
@@ -303,6 +305,20 @@ impl Desk {
         Ok(vision::resize_to(&raw, g.width, g.height))
     }
 
+    /// Switch the target window (None = whole primary screen). Clears the cached
+    /// geometry, live element handles and the delta baseline; element ids stay
+    /// monotonic, so ids from the previous target can never address the new one.
+    pub fn set_target(&mut self, target: Option<Target>) {
+        self.target = target;
+        self.geo = None;
+        #[cfg(windows)]
+        {
+            self.last = None;
+        }
+        self.prev.clear();
+        self.ids.forget();
+    }
+
     pub fn geometry(&mut self) -> Result<Geometry> {
         #[cfg(windows)]
         if self.geo.is_none()
@@ -426,12 +442,17 @@ impl Desk {
         let raw = self.capture_raw()?;
         let g = self.geometry()?;
         let k = raw.width() as f64 / g.width.max(1) as f64;
-        let (x0, y0) = ((region[0] as f64 * k) as u32, (region[1] as f64 * k) as u32);
-        let (x1, y1) = ((region[2] as f64 * k) as u32, (region[3] as f64 * k) as u32);
-        let (x0, y0) = (x0.min(raw.width() - 1), y0.min(raw.height() - 1));
+        // Normalize: any corner order, clamp to the image, never underflow.
+        let px = |v: i32| (v.max(0) as f64 * k) as u32;
+        let (xa, xb) = (px(region[0].min(region[2])), px(region[0].max(region[2])));
+        let (ya, yb) = (px(region[1].min(region[3])), px(region[1].max(region[3])));
+        let (x0, y0) = (
+            xa.min(raw.width().saturating_sub(1)),
+            ya.min(raw.height().saturating_sub(1)),
+        );
         let (w, h) = (
-            (x1.min(raw.width()) - x0).max(1),
-            (y1.min(raw.height()) - y0).max(1),
+            xb.min(raw.width()).saturating_sub(x0).max(1),
+            yb.min(raw.height()).saturating_sub(y0).max(1),
         );
         let mut crop = image::imageops::crop_imm(&raw, x0, y0, w, h).to_image();
         let fit = vision::fit_scale(crop.width(), crop.height(), self.max_edge);
@@ -470,6 +491,9 @@ impl Desk {
                 Ok((format!("X={x},Y={y}"), None))
             }
             toolset::ToolsetCall::HoldKey { combo, secs } => {
+                if !self.allow_physical {
+                    bail!("blocked: physical input is disabled (semantic-only mode)");
+                }
                 self.check_failsafe()?;
                 self.check_target()?;
                 self.input.hold(&combo, Duration::from_secs_f64(secs))?;
@@ -684,12 +708,11 @@ impl Desk {
             return Ok(());
         }
         #[cfg(windows)]
-        if let Ok(h) = t.find_hwnd() {
-            unsafe {
-                use windows::Win32::UI::WindowsAndMessaging::SetForegroundWindow;
-                let _ = SetForegroundWindow(windows::Win32::Foundation::HWND(h as *mut _));
-            }
-            std::thread::sleep(Duration::from_millis(150));
+        if let Ok(h) = t.find_hwnd()
+            && win::bring_to_front(h)
+        {
+            // Let the window process activation before input arrives.
+            std::thread::sleep(Duration::from_millis(60));
         }
         if ok(&t) {
             return Ok(());
@@ -992,8 +1015,10 @@ impl Desk {
                 .and_then(|element| element.is_password());
             match password {
                 Ok(true) => bail!("keyboard input is unavailable in a password field"),
-                Err(_) if self.target.is_some() => bail!("could not verify the focused field"),
-                _ => {}
+                // Fail closed: if UIA cannot tell whether the focused field is a
+                // password box, do not send keystrokes into it.
+                Err(_) => bail!("could not verify the focused field; refusing keyboard input"),
+                Ok(false) => {}
             }
         }
         Ok(())

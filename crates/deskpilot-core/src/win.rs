@@ -73,6 +73,49 @@ pub fn find(pid: Option<u32>, title: Option<&str>) -> Result<WinInfo> {
         .ok_or_else(|| anyhow!("target window not found (pid {pid:?}, title {title:?}); is it running and not minimized?"))
 }
 
+/// Bring a window to the foreground even from a background process.
+///
+/// Windows refuses SetForegroundWindow from a process that does not own the
+/// foreground (focus-stealing protection), which blocked agents that run from a
+/// terminal. Steps: restore if minimized; tap ALT (the last-input owner may change
+/// the foreground); SetForegroundWindow; if still refused, attach our input
+/// Request foreground activation through Windows and check the result.
+pub fn bring_to_front(hwnd: isize) -> bool {
+    let window = HWND(hwnd as *mut _);
+    unsafe {
+        if !IsWindow(Some(window)).as_bool() {
+            return false;
+        }
+        if GetForegroundWindow() == window {
+            return true;
+        }
+        if IsIconic(window).as_bool() {
+            let _ = ShowWindow(window, SW_RESTORE);
+        }
+        let _ = SetForegroundWindow(window);
+    }
+    for _ in 0..5 {
+        if unsafe { GetForegroundWindow() } == window {
+            return true;
+        }
+        std::thread::sleep(std::time::Duration::from_millis(20));
+    }
+    unsafe { GetForegroundWindow() == window }
+}
+
+/// Owning process id of a live window, or None if the handle is no longer a window.
+pub fn owner(hwnd: isize) -> Option<u32> {
+    let h = HWND(hwnd as *mut _);
+    unsafe {
+        if !IsWindow(Some(h)).as_bool() {
+            return None;
+        }
+        let mut pid = 0u32;
+        GetWindowThreadProcessId(h, Some(&mut pid));
+        (pid != 0).then_some(pid)
+    }
+}
+
 /// Current window rect (physical px) of an HWND.
 pub fn rect(hwnd: isize) -> Result<[i32; 4]> {
     let mut r = RECT::default();

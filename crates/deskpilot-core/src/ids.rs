@@ -14,6 +14,12 @@ pub struct IdMap {
 }
 
 impl IdMap {
+    /// Forget all element keys but keep the counter, so ids handed out before
+    /// (e.g. for another window) are never reused for a different element.
+    pub fn forget(&mut self) {
+        self.map.clear();
+    }
+
     pub fn assign(
         &mut self,
         elements: &mut [Element],

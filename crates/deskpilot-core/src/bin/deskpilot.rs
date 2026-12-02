@@ -60,6 +60,9 @@ enum Cmd {
 
 #[derive(Args)]
 struct TargetArgs {
+    /// Exact window handle from the windows command.
+    #[arg(long, conflicts_with_all = ["pid", "title"])]
+    hwnd: Option<isize>,
     /// Restrict observation and actions to the window of this process id.
     #[arg(long, conflicts_with = "title")]
     pid: Option<u32>,
@@ -70,13 +73,13 @@ struct TargetArgs {
 
 impl TargetArgs {
     fn to_target(&self) -> Option<Target> {
-        if self.pid.is_none() && self.title.is_none() {
+        if self.pid.is_none() && self.title.is_none() && self.hwnd.is_none() {
             return None;
         }
         Some(Target {
             pid: self.pid,
             title_contains: self.title.clone(),
-            ..Default::default()
+            hwnd: self.hwnd,
         })
     }
 }
@@ -102,27 +105,28 @@ fn main() -> ExitCode {
     }
 }
 
+#[cfg(windows)]
 fn cmd_windows() -> Result<()> {
-    let windows = xcap::Window::all().map_err(|e| anyhow!("list windows: {e}"))?;
-    let mut rows = Vec::new();
-    for w in windows {
-        if w.is_minimized().unwrap_or(true) {
-            continue;
-        }
-        let title = w.title().unwrap_or_default();
-        let width = w.width().unwrap_or(0);
-        let height = w.height().unwrap_or(0);
-        if title.trim().is_empty() || width == 0 || height == 0 {
-            continue;
-        }
-        rows.push((w.pid().unwrap_or(0), format!("{width}x{height}"), title));
-    }
-    println!("{:>8}  {:>12}  TITLE", "PID", "SIZE");
-    for (pid, size, title) in &rows {
-        println!("{pid:>8}  {size:>12}  {title}");
+    deskpilot_core::init_dpi();
+    let mut rows = deskpilot_core::win::windows();
+    rows.retain(|window| !window.title.trim().is_empty());
+    rows.sort_by_key(|window| window.title.to_lowercase());
+    println!("{:>10}  {:>8}  {:>12}  TITLE", "HWND", "PID", "SIZE");
+    for window in &rows {
+        let [_, _, width, height] = window.rect;
+        let size = format!("{width}x{height}");
+        println!(
+            "{:>10}  {:>8}  {size:>12}  {}",
+            window.hwnd, window.pid, window.title
+        );
     }
     eprintln!("{} visible window(s)", rows.len());
     Ok(())
+}
+
+#[cfg(not(windows))]
+fn cmd_windows() -> Result<()> {
+    Err(anyhow!("Desktop window inventory requires Windows"))
 }
 
 fn cmd_observe(target: &TargetArgs, marks: bool, out: Option<&Path>, json: bool) -> Result<()> {

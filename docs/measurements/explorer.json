@@ -1,0 +1,22 @@
+{
+  "application": "Windows File Explorer",
+  "scope": "An exact window handle in a disposable test folder",
+  "calls": [
+    { "tool": "observe", "stage": "initial view", "wall_ms": 422.272, "elements": 73, "text_bytes": 4059 },
+    { "tool": "click_element", "stage": "open New menu", "wall_ms": 51.499 },
+    { "tool": "observe", "stage": "New menu open", "wall_ms": 160.802, "elements": 92, "text_bytes": 4980 },
+    { "tool": "click_element", "stage": "choose Folder", "wall_ms": 6.240 },
+    { "tool": "observe", "stage": "rename field visible", "wall_ms": 135.586, "elements": 79, "text_bytes": 4365 },
+    { "tool": "set_value", "stage": "set and read back rename field", "wall_ms": 13.610 },
+    { "tool": "observe", "stage": "pinned connection with physical input enabled", "wall_ms": 132.601, "elements": 79, "text_bytes": 4368 },
+    { "tool": "key", "stage": "commit directory name with Enter", "wall_ms": 448.253 },
+    { "tool": "observe", "stage": "find renamed folder in a fresh tree", "wall_ms": 103.473, "elements": 79, "text_bytes": 4366 }
+  ],
+  "wall_ms": 2948.469,
+  "checks": {
+    "expected_directory": "DeskPilot QA",
+    "directory_visible_in_ui": true,
+    "directory_exists_on_disk": true,
+    "original_files_unchanged": true
+  }
+}

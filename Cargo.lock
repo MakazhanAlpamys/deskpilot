@@ -454,6 +454,17 @@ dependencies = [
 ]
 
 [[package]]
+name = "deskpilot-app"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "deskpilot-core",
+ "serde",
+ "serde_json",
+ "windows-sys 0.61.2",
+]
+
+[[package]]
 name = "deskpilot-core"
 version = "0.1.0"
 dependencies = [
@@ -484,17 +495,6 @@ dependencies = [
  "serde",
  "serde_json",
  "tokio",
-]
-
-[[package]]
-name = "desksure"
-version = "0.1.0"
-dependencies = [
- "anyhow",
- "deskpilot-core",
- "serde",
- "serde_json",
- "windows-sys 0.61.2",
 ]
 
 [[package]]

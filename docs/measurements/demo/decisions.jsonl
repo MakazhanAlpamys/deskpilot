@@ -1,3 +1,0 @@
-{"case_id":"AP-041","status":"Ready","amount":"1140.00","note":"Revised INV-8841-V2 supersedes V1: 24 × $46.50 + $24.00 freight = $1,140.00; matches RCV-1138 and PO; Finance approved in APR-772. [INV-8841-V2, RCV-1138, APR-772]"}
-{"case_id":"AP-042","status":"Hold","amount":"","note":"Receipt RCV-1172 matches the $465.00 invoice, but Finance approval in APR-779 is pending; the queue tick was copied in error. [APR-779, RCV-1172]"}
-{"case_id":"AP-043","status":"Exception","amount":"","note":"INV-1095 bills 120 booklets ($462.00) but PO-7234 authorizes 100 ($385.00) with no amendment; Finance approval in APR-785 does not cure the conflict. [INV-1095, PO-7234]"}

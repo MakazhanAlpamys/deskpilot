@@ -1,4 +1,3 @@
 [workspace]
-members = ["crates/deskpilot-core", "crates/deskpilot-mcp", "intake"]
-default-members = ["intake"]
+members = ["crates/deskpilot-core", "crates/deskpilot-mcp", "crates/deskpilot-app"]
 resolver = "3"

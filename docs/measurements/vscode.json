@@ -1,0 +1,26 @@
+{
+  "application": "Visual Studio Code",
+  "scope": "Exact window handle, temporary user profile, extensions disabled",
+  "renderer_accessibility_flag": false,
+  "observations": [
+    { "stage": "window starting", "elements": 3, "wall_ms": 103.6 },
+    { "stage": "loaded with welcome overlay", "elements": 142, "wall_ms": 145.1 },
+    { "stage": "overlay dismissed", "elements": 123, "wall_ms": 171.4 },
+    { "stage": "records folder expanded", "elements": 129, "wall_ms": 82.8 },
+    { "stage": "incoming folder expanded", "elements": 130, "wall_ms": 88.0 },
+    { "stage": "editor settled", "elements": 108, "with_screenshot_wall_ms": 138.3 }
+  ],
+  "actions": {
+    "tree_item_uia_invoke_available": false,
+    "navigation": "Scoped physical clicks after refreshing element coordinates",
+    "successful_navigation_click_ms": [339.7, 338.2, 356.2],
+    "tab_read_ms": 2.1,
+    "typed_into_editor": false
+  },
+  "checks": {
+    "opened_relative_path": "records/incoming/target-note.txt",
+    "tab_visible_in_uia": true,
+    "expected_text_visible_in_window_capture": "CONTROL MATCH: cobalt orchard 1847.",
+    "unchanged_file_hashes": 2
+  }
+}

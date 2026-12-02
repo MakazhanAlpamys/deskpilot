@@ -1,0 +1,21 @@
+{
+  "application": "Microsoft Paint on Windows 11",
+  "scope": "Launch from desktop mode, then observe the new Paint window by handle",
+  "launch": {
+    "system32_executable_present": false,
+    "windows_apps_execution_alias_present": true,
+    "tool_wall_ms": 90.544,
+    "window_visible_ms": 597.624
+  },
+  "observation": {
+    "screenshot": false,
+    "elements": 51,
+    "example_controls": ["File", "View", "Brushes", "Shapes"],
+    "wall_ms": 356.272
+  },
+  "checks": {
+    "new_paint_window_observed": true,
+    "arbitrary_launch_path_rejected": true,
+    "test_window_closed": true
+  }
+}

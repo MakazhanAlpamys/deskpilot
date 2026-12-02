@@ -24,7 +24,7 @@ use clap::{CommandFactory, Parser, error::ErrorKind};
 use deskpilot_core::Target;
 use rmcp::{ServiceExt, transport::stdio};
 
-use server::DeskPilotServer;
+use server::{DeskPilotServer, Scope};
 use worker::DeskWorker;
 
 #[derive(Debug, Parser)]
@@ -40,9 +40,15 @@ struct Cli {
     /// Restrict every observation and action to the window whose title contains TEXT (case-insensitive).
     #[arg(long, value_name = "TEXT")]
     title: Option<String>,
-    /// Exact window handle (decimal) of the target window.
+    /// Exact window handle (decimal) granted to the agent. Repeat to grant several
+    /// windows; the agent switches between them with select_window.
     #[arg(long, value_name = "HWND")]
-    hwnd: Option<isize>,
+    hwnd: Vec<isize>,
+    /// Full desktop mode: every visible window is granted, the session starts on
+    /// the whole primary screen, real mouse/keyboard input is on, and the agent
+    /// can list, select and launch applications.
+    #[arg(long, conflicts_with_all = ["pid", "title", "hwnd"])]
+    desktop: bool,
     /// Also allow real mouse/keyboard input (click x,y, type, key, scroll, drag).
     /// Off by default: the agent then acts only through UI Automation patterns.
     #[arg(long)]
@@ -59,35 +65,61 @@ struct Cli {
 #[tokio::main]
 async fn main() -> Result<()> {
     let cli = Cli::parse();
-    if cli.pid.is_none() && cli.title.is_none() && cli.hwnd.is_none() {
+    if !cli.desktop && cli.pid.is_none() && cli.title.is_none() && cli.hwnd.is_empty() {
         Cli::command()
             .error(
                 ErrorKind::MissingRequiredArgument,
-                "no target: give --pid, --title or --hwnd; the server only ever acts on one app window",
+                "no scope: give --desktop (whole computer) or grant windows with --hwnd (repeatable), --pid or --title",
             )
             .exit();
     }
     deskpilot_core::init_dpi();
-    // Pin the exact window now, so the server can never drift to another window
-    // that later matches the same pid/title.
-    let mut target = Target {
-        pid: cli.pid,
-        title_contains: cli.title,
-        hwnd: cli.hwnd,
+    let (scope, initial, allow_physical) = if cli.desktop {
+        (Scope::Desktop, None, true)
+    } else {
+        // Resolve every grant to an exact HWND now, so the server can never drift
+        // to another window that later matches the same pid/title.
+        let mut granted: Vec<isize> = cli.hwnd.clone();
+        if cli.pid.is_some() || cli.title.is_some() {
+            let t = Target {
+                pid: cli.pid,
+                title_contains: cli.title.clone(),
+                hwnd: None,
+            };
+            granted.push(t.find_hwnd()?);
+        }
+        granted.dedup();
+        // Remember each window's owning process: a recycled handle is rejected later.
+        let mut owned = Vec::with_capacity(granted.len());
+        for h in &granted {
+            let pid = deskpilot_core::win::owner(*h)
+                .ok_or_else(|| anyhow::anyhow!("--hwnd {h} is not a valid window"))?;
+            owned.push((*h, pid));
+        }
+        let first = Target {
+            hwnd: Some(granted[0]),
+            ..Default::default()
+        };
+        (Scope::Granted(owned), Some(first), cli.allow_physical)
     };
-    let hwnd = target.find_hwnd()?;
-    target.hwnd = Some(hwnd);
-    let scope = format!("{target:?}");
-    let worker = DeskWorker::spawn(Some(target), cli.allow_physical)?;
-    let mode = if cli.allow_physical {
+    let worker = DeskWorker::spawn(initial.clone(), allow_physical)?;
+    let mode = if allow_physical {
         "semantic + physical input"
     } else {
         "semantic only (UIA patterns)"
     };
-    eprintln!("deskpilot-mcp: serving MCP over stdio, pinned target: {scope}, mode: {mode}");
+    eprintln!(
+        "deskpilot-mcp: serving MCP over stdio, scope: {scope:?}, start: {initial:?}, mode: {mode}"
+    );
 
     let journal = journal::Journal::new(cli.journal.as_deref(), cli.max_steps)?;
-    let service = DeskPilotServer::new(worker, journal).serve(stdio()).await?;
+    let current = match initial.as_ref().and_then(|t| t.hwnd) {
+        Some(h) => (h, deskpilot_core::win::owner(h).unwrap_or(0)),
+        None => (0, 0),
+    };
+    let service = DeskPilotServer::new(worker, journal, scope, current)
+        .serve(stdio())
+        .await?;
     service.waiting().await?;
     Ok(())
 }

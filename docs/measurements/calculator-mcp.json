@@ -1,0 +1,130 @@
+{
+  "started_at_utc": "2026-12-02T12:48:24.164837+00:00",
+  "finished_at_utc": "2026-12-02T12:48:25.730484+00:00",
+  "calls": [
+    {
+      "tool": "observe",
+      "arguments": {
+        "screenshot": false,
+        "max_elements": 120
+      },
+      "wall_ms": 100.544,
+      "text_bytes": 74,
+      "images": 0,
+      "error": false,
+      "text": [
+        "Window: \"Calculator\" | screen 1280x757 | 0 elements\ncapture_ms=0 uia_ms=70"
+      ]
+    },
+    {
+      "tool": "observe",
+      "arguments": {
+        "screenshot": false,
+        "max_elements": 120
+      },
+      "wall_ms": 10.541,
+      "text_bytes": 74,
+      "images": 0,
+      "error": false,
+      "text": [
+        "Window: \"Calculator\" | screen 1280x757 | 0 elements\ncapture_ms=0 uia_ms=10"
+      ]
+    },
+    {
+      "tool": "observe",
+      "arguments": {
+        "screenshot": false,
+        "max_elements": 120
+      },
+      "wall_ms": 20.815,
+      "text_bytes": 217,
+      "images": 0,
+      "error": false,
+      "text": [
+        "Window: \"Calculator\" | screen 1280x757 | 3 elements\n[1] Button \"Minimize Calculator\" @(1137,6 46x32)\n[2] Button \"Restore Calculator\" @(1182,6 46x32)\n[3] Button \"Close Calculator\" @(1228,6 46x32)\ncapture_ms=0 uia_ms=18"
+      ]
+    },
+    {
+      "tool": "observe",
+      "arguments": {
+        "screenshot": false,
+        "max_elements": 120
+      },
+      "wall_ms": 56.893,
+      "text_bytes": 1823,
+      "images": 0,
+      "error": false,
+      "text": [
+        "Window: \"Calculator\" | screen 1280x757 | 40 elements\n[1] Button \"Minimize Calculator\" @(1137,6 46x32)\n[2] Button \"Restore Calculator\" @(1182,6 46x32)\n[3] Button \"Close Calculator\" @(1228,6 46x32)\n[4] Text \"Calculator\" @(54,14 54x16)\n[5] Button \"Open Navigation\" @(10,44 40x36)\n[6] Text \"Display is 0\" @(6,119 951x111)\n[7] Button \"Clear all memory\" disabled @(10,231 78x48)\n[8] Button \"Memory recall\" disabled @(90,231 78x48)\n[9] Button \"Memory add\" @(169,231 78x48)\n[10] Button \"Memory subtract\" @(248,231 78x48)\n[11] Button \"Memory store\" @(327,231 78x48)\n[12] Button \"Percent\" @(10,280 234x76)\n[13] Button \"Clear entry\" @(246,280 234x76)\n[14] Button \"Clear\" @(482,280 234x76)\n[15] Button \"Backspace\" @(718,280 234x76)\n[16] Button \"Reciprocal\" @(10,358 234x76)\n[17] Button \"Square\" @(246,358 234x76)\n[18] Button \"Square root\" @(482,358 234x76)\n[19] Button \"Divide by\" @(718,358 234x76)\n[20] Button \"Multiply by\" @(718,436 234x76)\n[21] Button \"Minus\" @(718,514 234x76)\n[22] Button \"Plus\" @(718,592 234x76)\n[23] Button \"Equals\" @(718,670 234x76)\n[24] Button \"Zero\" @(246,670 234x76)\n[25] Button \"One\" @(10,592 234x76)\n[26] Button \"Two\" @(246,592 234x76)\n[27] Button \"Three\" @(482,592 234x76)\n[28] Button \"Four\" @(10,514 234x76)\n[29] Button \"Five\" @(246,514 234x76)\n[30] Button \"Six\" @(482,514 234x76)\n[31] Button \"Seven\" @(10,436 234x76)\n[32] Button \"Eight\" @(246,436 234x76)\n[33] Button \"Nine\" @(482,436 234x76)\n[34] Button \"Decimal separator\" @(482,670 234x76)\n[35] Button \"Positive negative\" @(10,670 234x76)\n[36] TabItem \"There’s no history yet. History\" @(957,35 68x48)\n[37] Text \"There’s no history yet.\" @(969,100 282x651)\n[38] TabItem \"There’s nothing saved in memory. Memory\" @(1024,35 76x48)\n[39] Text \"Standard Calculator mode\" @(54,47 82x27)\n[40] Button \"Keep on top\" @(145,46 32x32)\ncapture_ms=0 uia_ms=56"
+      ]
+    },
+    {
+      "tool": "act_batch",
+      "arguments": {
+        "actions": [
+          {
+            "action": "click_element",
+            "id": 25
+          },
+          {
+            "action": "click_element",
+            "id": 26
+          },
+          {
+            "action": "click_element",
+            "id": 32
+          },
+          {
+            "action": "click_element",
+            "id": 20
+          },
+          {
+            "action": "click_element",
+            "id": 27
+          },
+          {
+            "action": "click_element",
+            "id": 31
+          },
+          {
+            "action": "click_element",
+            "id": 23
+          }
+        ],
+        "stop_on_error": true
+      },
+      "wall_ms": 94.323,
+      "text_bytes": 1355,
+      "images": 0,
+      "error": false,
+      "text": [
+        "{\"completed\":7,\"total\":7,\"ok\":true,\"steps\":[{\"index\":0,\"action\":{\"action\":\"click_element\",\"id\":25},\"ok\":true,\"result\":{\"ok\":true,\"screen_changed\":false,\"diff_ratio\":0.0,\"note\":\"invoked Button \\\"One\\\" via UIA\",\"elapsed_ms\":33}},{\"index\":1,\"action\":{\"action\":\"click_element\",\"id\":26},\"ok\":true,\"result\":{\"ok\":true,\"screen_changed\":false,\"diff_ratio\":0.0,\"note\":\"invoked Button \\\"Two\\\" via UIA\",\"elapsed_ms\":4}},{\"index\":2,\"action\":{\"action\":\"click_element\",\"id\":32},\"ok\":true,\"result\":{\"ok\":true,\"screen_changed\":false,\"diff_ratio\":0.0,\"note\":\"invoked Button \\\"Eight\\\" via UIA\",\"elapsed_ms\":2}},{\"index\":3,\"action\":{\"action\":\"click_element\",\"id\":20},\"ok\":true,\"result\":{\"ok\":true,\"screen_changed\":false,\"diff_ratio\":0.0,\"note\":\"invoked Button \\\"Multiply by\\\" via UIA\",\"elapsed_ms\":10}},{\"index\":4,\"action\":{\"action\":\"click_element\",\"id\":27},\"ok\":true,\"result\":{\"ok\":true,\"screen_changed\":false,\"diff_ratio\":0.0,\"note\":\"invoked Button \\\"Three\\\" via UIA\",\"elapsed_ms\":5}},{\"index\":5,\"action\":{\"action\":\"click_element\",\"id\":31},\"ok\":true,\"result\":{\"ok\":true,\"screen_changed\":false,\"diff_ratio\":0.0,\"note\":\"invoked Button \\\"Seven\\\" via UIA\",\"elapsed_ms\":3}},{\"index\":6,\"action\":{\"action\":\"click_element\",\"id\":23},\"ok\":true,\"result\":{\"ok\":true,\"screen_changed\":false,\"diff_ratio\":0.0,\"note\":\"invoked Button \\\"Equals\\\" via UIA\",\"elapsed_ms\":25}}],\"elapsed_ms\":86}"
+      ]
+    },
+    {
+      "tool": "observe",
+      "arguments": {
+        "screenshot": false,
+        "max_elements": 120
+      },
+      "wall_ms": 52.605,
+      "text_bytes": 1898,
+      "images": 0,
+      "error": false,
+      "text": [
+        "Window: \"Calculator\" | screen 1280x757 | 42 elements\n[1] Button \"Minimize Calculator\" @(1137,6 46x32)\n[2] Button \"Restore Calculator\" @(1182,6 46x32)\n[3] Button \"Close Calculator\" @(1228,6 46x32)\n[4] Text \"Calculator\" @(54,14 54x16)\n[5] Button \"Open Navigation\" @(10,44 40x36)\n[41] Text \"Expression is 128 × 37=\" @(24,100 915x19)\n[6] Text \"Display is 4 736\" @(6,119 951x111)\n[7] Button \"Clear all memory\" disabled @(10,231 78x48)\n[8] Button \"Memory recall\" disabled @(90,231 78x48)\n[9] Button \"Memory add\" @(169,231 78x48)\n[10] Button \"Memory subtract\" @(248,231 78x48)\n[11] Button \"Memory store\" @(327,231 78x48)\n[12] Button \"Percent\" @(10,280 235x77)\n[13] Button \"Clear entry\" @(246,280 235x77)\n[14] Button \"Clear\" @(483,280 235x77)\n[15] Button \"Backspace\" @(719,280 235x77)\n[16] Button \"Reciprocal\" @(10,358 235x77)\n[17] Button \"Square\" @(246,358 235x77)\n[18] Button \"Square root\" @(483,358 235x77)\n[19] Button \"Divide by\" @(719,358 235x77)\n[20] Button \"Multiply by\" @(719,436 235x77)\n[21] Button \"Minus\" @(719,514 235x77)\n[22] Button \"Plus\" @(719,592 235x77)\n[23] Button \"Equals\" @(719,671 235x77)\n[24] Button \"Zero\" @(246,671 235x77)\n[25] Button \"One\" @(10,592 235x77)\n[26] Button \"Two\" @(246,592 235x77)\n[27] Button \"Three\" @(483,592 235x77)\n[28] Button \"Four\" @(10,514 235x77)\n[29] Button \"Five\" @(246,514 235x77)\n[30] Button \"Six\" @(483,514 235x77)\n[31] Button \"Seven\" @(10,436 235x77)\n[32] Button \"Eight\" @(246,436 235x77)\n[33] Button \"Nine\" @(483,436 235x77)\n[34] Button \"Decimal separator\" @(483,671 235x77)\n[35] Button \"Positive negative\" @(10,671 235x77)\n[36] TabItem \"History\" @(957,35 68x48)\n[42] ListItem \"128 × 37= 4 736\" @(961,93 309x62)\n[43] Button \"Clear all history\" @(1234,711 32x32)\n[38] TabItem \"There’s nothing saved in memory. Memory\" @(1024,35 76x48)\n[39] Text \"Standard Calculator mode\" @(54,47 82x27)\n[40] Button \"Keep on top\" @(145,46 32x32)\ncapture_ms=0 uia_ms=52"
+      ]
+    }
+  ],
+  "selectors": {
+    "one": 25,
+    "two": 26,
+    "eight": 32,
+    "multiply by": 20,
+    "three": 27,
+    "seven": 31,
+    "equals": 23
+  },
+  "result_display": "Text \"Display is 4 736\"",
+  "passed": true
+}

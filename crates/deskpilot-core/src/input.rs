@@ -112,25 +112,19 @@ impl Input {
             _ => vec![],
         };
         self.move_to(x, y)?;
-        for k in &mods {
-            self.key_dir(*k, Direction::Press)?;
-        }
         let b = match button {
             MouseButton::Left => Button::Left,
             MouseButton::Right => Button::Right,
             MouseButton::Middle => Button::Middle,
         };
-        let mut res = Ok(());
-        for _ in 0..count.max(1) {
-            if let Err(e) = self.enigo.button(b, Direction::Click) {
-                res = Err(anyhow!("click: {e}"));
-                break;
+        self.with_keys_held(&mods, |me| {
+            for _ in 0..count.max(1) {
+                me.enigo
+                    .button(b, Direction::Click)
+                    .map_err(|e| anyhow!("click: {e}"))?;
             }
-        }
-        for k in mods.iter().rev() {
-            self.key_dir(*k, Direction::Release)?;
-        }
-        res
+            Ok(())
+        })
     }
 
     pub fn button(&mut self, down: bool) -> Result<()> {
@@ -179,27 +173,49 @@ impl Input {
         self.enigo.key(k, d).map_err(|e| anyhow!("key: {e}"))
     }
 
+    /// Press `keys` in order, run `f`, then release every key that was actually
+    /// pressed, in reverse order, even when a press or `f` failed. Keys are never
+    /// left stuck down after an error.
+    fn with_keys_held(
+        &mut self,
+        keys: &[enigo::Key],
+        f: impl FnOnce(&mut Self) -> Result<()>,
+    ) -> Result<()> {
+        let mut pressed = 0;
+        let mut res = Ok(());
+        for k in keys {
+            match self.key_dir(*k, Direction::Press) {
+                Ok(()) => pressed += 1,
+                Err(e) => {
+                    res = Err(e);
+                    break;
+                }
+            }
+        }
+        if res.is_ok() {
+            res = f(self);
+        }
+        for k in keys[..pressed].iter().rev() {
+            let released = self.key_dir(*k, Direction::Release);
+            if res.is_ok() {
+                res = released;
+            }
+        }
+        res
+    }
+
     pub fn hold(&mut self, combo: &str, dur: std::time::Duration) -> Result<()> {
         let keys = parse_combo(combo)?;
-        for k in &keys {
-            self.key_dir(*k, Direction::Press)?;
-        }
-        std::thread::sleep(dur);
-        for k in keys.iter().rev() {
-            self.key_dir(*k, Direction::Release)?;
-        }
-        Ok(())
+        self.with_keys_held(&keys, |_| {
+            std::thread::sleep(dur);
+            Ok(())
+        })
     }
 
     pub fn combo(&mut self, combo: &str, repeat: u8) -> Result<()> {
         let keys = parse_combo(combo)?;
         for _ in 0..repeat.max(1) {
-            for k in &keys {
-                self.key_dir(*k, Direction::Press)?;
-            }
-            for k in keys.iter().rev() {
-                self.key_dir(*k, Direction::Release)?;
-            }
+            self.with_keys_held(&keys, |_| Ok(()))?;
         }
         Ok(())
     }
