@@ -7,6 +7,7 @@
 use anyhow::{Result, anyhow, bail};
 use image::RgbaImage;
 use windows::Win32::Foundation::{HWND, LPARAM, POINT, RECT};
+use windows::Win32::Graphics::Dwm::{DWMWA_CLOAKED, DwmGetWindowAttribute};
 use windows::Win32::Graphics::Gdi::*;
 use windows::Win32::Storage::Xps::{PRINT_WINDOW_FLAGS, PrintWindow};
 use windows::Win32::UI::WindowsAndMessaging::*;
@@ -24,6 +25,18 @@ pub struct WinInfo {
 fn info(hwnd: HWND) -> Option<WinInfo> {
     unsafe {
         if !IsWindowVisible(hwnd).as_bool() || IsIconic(hwnd).as_bool() {
+            return None;
+        }
+        let mut cloaked = 0u32;
+        if DwmGetWindowAttribute(
+            hwnd,
+            DWMWA_CLOAKED,
+            (&mut cloaked as *mut u32).cast(),
+            std::mem::size_of::<u32>() as u32,
+        )
+        .is_ok()
+            && cloaked != 0
+        {
             return None;
         }
         let mut pid = 0u32;
@@ -53,7 +66,7 @@ unsafe extern "system" fn collect(hwnd: HWND, lp: LPARAM) -> BOOL {
     BOOL(1)
 }
 
-/// All visible, non-minimized top-level windows (including our own process).
+/// All visible, non-minimized, uncloaked top-level windows (including our own process).
 pub fn windows() -> Vec<WinInfo> {
     let mut v: Vec<WinInfo> = Vec::new();
     unsafe {
@@ -64,6 +77,9 @@ pub fn windows() -> Vec<WinInfo> {
 
 /// Largest visible window of `pid` whose title contains `title` (both optional).
 pub fn find(pid: Option<u32>, title: Option<&str>) -> Result<WinInfo> {
+    if title.is_some_and(|value| value.trim().is_empty()) {
+        bail!("window title filter must contain non-whitespace text");
+    }
     let t = title.map(str::to_lowercase);
     windows()
         .into_iter()
@@ -73,12 +89,6 @@ pub fn find(pid: Option<u32>, title: Option<&str>) -> Result<WinInfo> {
         .ok_or_else(|| anyhow!("target window not found (pid {pid:?}, title {title:?}); is it running and not minimized?"))
 }
 
-/// Bring a window to the foreground even from a background process.
-///
-/// Windows refuses SetForegroundWindow from a process that does not own the
-/// foreground (focus-stealing protection), which blocked agents that run from a
-/// terminal. Steps: restore if minimized; tap ALT (the last-input owner may change
-/// the foreground); SetForegroundWindow; if still refused, attach our input
 /// Request foreground activation through Windows and check the result.
 pub fn bring_to_front(hwnd: isize) -> bool {
     let window = HWND(hwnd as *mut _);
@@ -213,5 +223,23 @@ pub fn capture(hwnd: isize) -> Result<RgbaImage> {
             return Ok(image::imageops::crop_imm(&img, 0, 0, lw.max(1), lh.max(1)).to_image());
         }
         Ok(img)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::find;
+
+    #[test]
+    fn rejects_blank_title_before_looking_for_a_window() {
+        for title in ["", " \t", "\u{00a0}"] {
+            let error = find(Some(u32::MAX), Some(title)).unwrap_err();
+            assert_eq!(
+                error.to_string(),
+                "window title filter must contain non-whitespace text"
+            );
+        }
+        let error = find(Some(u32::MAX), Some("  finite title  ")).unwrap_err();
+        assert!(error.to_string().contains("target window not found"));
     }
 }

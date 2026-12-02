@@ -33,7 +33,7 @@ struct Cli {
 
 #[derive(Subcommand)]
 enum Cmd {
-    /// List visible windows: pid, size, title.
+    /// List visible windows: HWND, PID, size, title.
     Windows,
     /// Print the UI element list of the foreground window (or the target), optionally saving a screenshot.
     Observe {
